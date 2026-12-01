@@ -1,240 +1,77 @@
-import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
+// Entry point: load the data/ files (see the data contract), then build each section.
+import { createMap } from "./map.js";
+import { createGuess } from "./guess.js";
+import { createPromiseChart } from "./promise.js";
+import { createWealth } from "./wealth.js";
 
-// ---------- config ----------
-const DEFAULT_COUNTRIES = [
-  "United States", "China", "Germany", "Japan", "India",
-  "United Kingdom", "France", "Italy", "Brazil", "South Korea",
-];
-const METRIC_LABELS = {
-  renewables_share_elec: "Renewables share of electricity",
-  low_carbon_share_elec: "Low-carbon share of electricity",
-  fossil_share_elec: "Fossil fuel share of electricity",
-  coal_share_elec: "Coal share of electricity",
-};
+const d3 = window.d3;
+const FOCUS = ["USA", "CHN", "JPN", "DEU", "IND", "GBR", "FRA", "ITA", "BRA", "KOR"];
 
-const width = 860;
-const height = 460;
-const margin = { top: 20, right: 120, bottom: 40, left: 50 };
+const num = (v) => (v === "" || v == null ? null : +v);
 
-// ---------- state ----------
-let selected = [...DEFAULT_COUNTRIES];
-let metric = "renewables_share_elec";
+const [energyRows, gdpRows, policyRows, paceRows, promiseRows, world] = await Promise.all([
+  d3.csv("data/energy.csv", (d) => {
+    const row = { iso3: d.iso3, country: d.country, year: +d.year, main_clean_source: d.main_clean_source || null };
+    for (const [k, v] of Object.entries(d)) if (k.endsWith("_share_elec") || k === "fossil_consumption_twh") row[k] = num(v);
+    return row;
+  }),
+  d3.csv("data/gdp.csv", (d) => ({ iso3: d.iso3, year: +d.year, gdp_usd_2015: num(d.gdp_usd_2015), gdp_per_capita: num(d.gdp_per_capita) })),
+  d3.csv("data/policies.csv", (d) => ({ ...d, year: +d.year, policy_id: d.policy_id })),
+  d3.csv("data/pace.csv", (d) => {
+    const row = { iso3: d.iso3, metric: d.metric };
+    for (const k of Object.keys(d)) if (k !== "iso3" && k !== "metric") row[k] = num(d[k]);
+    return row;
+  }),
+  d3.csv("data/promises.csv", (d) => ({
+    ...d, year_made: +d.year_made, target_value: num(d.target_value), target_year: num(d.target_year),
+    withdrawn_year: num(d.withdrawn_year),
+  })),
+  d3.json("data/world-110m.json"),
+]);
 
-// ---------- load data ----------
-const data = await d3.csv("data/energy_trimmed.csv", (d) => ({
-  country: d.country,
-  iso: d.iso_code,
-  year: +d.year,
-  renewables_share_elec: d.renewables_share_elec === "" ? null : +d.renewables_share_elec,
-  low_carbon_share_elec: d.low_carbon_share_elec === "" ? null : +d.low_carbon_share_elec,
-  fossil_share_elec: d.fossil_share_elec === "" ? null : +d.fossil_share_elec,
-  coal_share_elec: d.coal_share_elec === "" ? null : +d.coal_share_elec,
-}));
+// lookups: energy.get(iso).get(year) -> row
+const energy = d3.group(energyRows, (d) => d.iso3);
+for (const [iso, rows] of energy) energy.set(iso, new Map(rows.map((r) => [r.year, r])));
+const gdp = d3.group(gdpRows, (d) => d.iso3);
+for (const [iso, rows] of gdp) gdp.set(iso, new Map(rows.map((r) => [r.year, r])));
+const pace = new Map(paceRows.map((d) => [`${d.iso3}|${d.metric}`, d]));
+const names = new Map(energyRows.map((d) => [d.iso3, d.country]));
+const promises = promiseRows.sort((a, b) => a.year_made - b.year_made);
 
-const byCountry = d3.group(data, (d) => d.country);
-const allCountries = [...byCountry.keys()].sort(d3.ascending);
+// ---------- hook number comes from the data, not typed in ----------
+d3.select("#hook-count").text(policyRows.filter((d) => d.year >= 2000).length);
 
-// Stable color per country (a country keeps its color when others are added/removed).
-// The 10 default countries get the 10 Tableau colors; added countries cycle through Set2.
-const color = d3.scaleOrdinal()
-  .domain(allCountries.filter((c) => !DEFAULT_COUNTRIES.includes(c)))
-  .range(d3.schemeSet2);
-const colorFor = (c) => {
-  const i = DEFAULT_COUNTRIES.indexOf(c);
-  return i >= 0 ? d3.schemeTableau10[i] : color(c);
-};
+// ---------- sections ----------
+const promiseChart = createPromiseChart({ energy, pace, promises, policies: policyRows, names });
 
-// ---------- scaffolding ----------
-const svg = d3.select("#chart")
-  .append("svg")
-  .attr("viewBox", [0, 0, width, height]);
-
-const x = d3.scaleLinear()
-  .domain(d3.extent(data, (d) => d.year))
-  .range([margin.left, width - margin.right]);
-
-const y = d3.scaleLinear()
-  .domain([0, 100])
-  .range([height - margin.bottom, margin.top]);
-
-svg.append("g")
-  .attr("class", "grid")
-  .attr("transform", `translate(${margin.left},0)`)
-  .call(d3.axisLeft(y).ticks(5).tickSize(-(width - margin.left - margin.right)).tickFormat(""));
-
-svg.append("g")
-  .attr("class", "axis")
-  .attr("transform", `translate(0,${height - margin.bottom})`)
-  .call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(8));
-
-svg.append("g")
-  .attr("class", "axis")
-  .attr("transform", `translate(${margin.left},0)`)
-  .call(d3.axisLeft(y).ticks(5).tickFormat((d) => d + "%"));
-
-const yLabel = svg.append("text")
-  .attr("x", margin.left)
-  .attr("y", margin.top - 6)
-  .attr("font-size", 12)
-  .attr("fill", "#5f6670");
-
-const linesG = svg.append("g");
-const labelsG = svg.append("g");
-const hoverRule = svg.append("line")
-  .attr("class", "hover-rule")
-  .attr("y1", margin.top)
-  .attr("y2", height - margin.bottom)
-  .style("display", "none");
-
-const line = d3.line()
-  .defined((d) => d.value != null)
-  .x((d) => x(d.year))
-  .y((d) => y(d.value));
-
-// ---------- render ----------
-function seriesFor(country) {
-  return (byCountry.get(country) || [])
-    .map((d) => ({ year: d.year, value: d[metric] }))
-    .sort((a, b) => a.year - b.year);
-}
-
-function render() {
-  yLabel.text(METRIC_LABELS[metric] + " (%)");
-
-  const series = selected.map((c) => ({ country: c, values: seriesFor(c) }));
-
-  linesG.selectAll("path")
-    .data(series, (d) => d.country)
-    .join("path")
-    .attr("class", "line")
-    .attr("stroke", (d) => colorFor(d.country))
-    .transition().duration(500)
-    .attr("d", (d) => line(d.values));
-
-  // End-of-line labels, nudged apart so they don't overlap
-  const ends = series
-    .map((s) => {
-      const last = [...s.values].reverse().find((v) => v.value != null);
-      return last ? { country: s.country, year: last.year, value: last.value, y: y(last.value) } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.y - b.y);
-  const minGap = 14;
-  for (let i = 1; i < ends.length; i++) {
-    if (ends[i].y - ends[i - 1].y < minGap) ends[i].y = ends[i - 1].y + minGap;
-  }
-  // If labels got pushed below the chart, push them back up from the bottom
-  const maxY = height - margin.bottom;
-  if (ends.length && ends[ends.length - 1].y > maxY) {
-    ends[ends.length - 1].y = maxY;
-    for (let i = ends.length - 2; i >= 0; i--) {
-      if (ends[i + 1].y - ends[i].y < minGap) ends[i].y = ends[i + 1].y - minGap;
-    }
-  }
-
-  labelsG.selectAll("text")
-    .data(ends, (d) => d.country)
-    .join("text")
-    .attr("class", "end-label")
-    .attr("fill", (d) => colorFor(d.country))
-    .attr("x", (d) => x(d.year) + 6)
-    .attr("dy", "0.35em")
-    .text((d) => d.country)
-    .transition().duration(500)
-    .attr("y", (d) => d.y);
-
-  renderChips();
-  renderCountrySelect();
-}
-
-function renderChips() {
-  d3.select("#chips")
-    .selectAll("button")
-    .data(selected, (d) => d)
-    .join((enter) => {
-      const b = enter.append("button").attr("class", "chip").attr("type", "button");
-      b.append("span").attr("class", "swatch");
-      b.append("span").attr("class", "name");
-      b.append("span").attr("class", "x").text("×");
-      return b;
-    })
-    .attr("title", (d) => `Remove ${d}`)
-    .on("click", (event, d) => {
-      selected = selected.filter((c) => c !== d);
-      render();
-    })
-    .call((b) => b.select(".swatch").style("background", (d) => colorFor(d)))
-    .call((b) => b.select(".name").text((d) => d));
-}
-
-function renderCountrySelect() {
-  const options = ["", ...allCountries.filter((c) => !selected.includes(c))];
-  d3.select("#country-select")
-    .selectAll("option")
-    .data(options, (d) => d)
-    .join("option")
-    .attr("value", (d) => d)
-    .text((d) => (d === "" ? "Choose a country…" : d));
-  d3.select("#country-select").property("value", "");
-}
-
-// ---------- interactions ----------
-d3.select("#metric-select").on("change", (event) => {
-  metric = event.target.value;
-  render();
+const map = createMap({
+  world, energy, pace, promises, focus: FOCUS,
+  onSelect: (iso) => {
+    if (promiseChart.select(iso)) document.querySelector("#promise-section").scrollIntoView({ behavior: "smooth" });
+  },
 });
 
-d3.select("#country-select").on("change", (event) => {
-  const c = event.target.value;
-  if (c && !selected.includes(c)) {
-    selected.push(c);
-    render();
-  }
+const germany = promises.find((p) => p.iso3 === "DEU" && p.target_year <= 2024);
+createGuess({ energy, promise: germany });
+createWealth({ energy, gdp, focus: FOCUS, names });
+
+// ---------- scroll-driven steps ----------
+const steps = d3.selectAll(".step");
+function activate(el) {
+  steps.classed("is-active", function () { return this === el; });
+  const ds = el.dataset;
+  map.goTo(+ds.year, { highlight: ds.highlight ? ds.highlight.split(",") : [], asOf: +ds.asof, zoom: ds.zoom === "1" });
+}
+const observer = new IntersectionObserver(
+  (entries) => entries.forEach((e) => { if (e.isIntersecting) activate(e.target); }),
+  { rootMargin: "-45% 0px -45% 0px" }, // a step is "active" when it crosses the middle of the screen
+);
+steps.each(function () { observer.observe(this); });
+activate(steps.node());
+
+// ---------- map color toggle (Encode interaction) ----------
+d3.selectAll(".toggle button").on("click", function () {
+  d3.selectAll(".toggle button").classed("active", false);
+  d3.select(this).classed("active", true);
+  map.setMode(this.dataset.mode);
 });
-
-d3.select("#reset-btn").on("click", () => {
-  selected = [...DEFAULT_COUNTRIES];
-  render();
-});
-
-// Hover: vertical rule + tooltip listing every selected country's value that year
-const tooltip = d3.select("#tooltip");
-svg.append("rect")
-  .attr("x", margin.left)
-  .attr("y", margin.top)
-  .attr("width", width - margin.left - margin.right)
-  .attr("height", height - margin.top - margin.bottom)
-  .attr("fill", "transparent")
-  .on("mousemove", (event) => {
-    const [mx] = d3.pointer(event);
-    const year = Math.round(x.invert(mx));
-    hoverRule.attr("x1", x(year)).attr("x2", x(year)).style("display", null);
-
-    const rows = selected
-      .map((c) => {
-        const v = (byCountry.get(c) || []).find((d) => d.year === year);
-        return { country: c, value: v ? v[metric] : null };
-      })
-      .filter((r) => r.value != null)
-      .sort((a, b) => b.value - a.value);
-
-    tooltip
-      .attr("hidden", null)
-      .html(
-        `<div class="yr">${year}</div>` +
-        rows.map((r) =>
-          `<div class="row" style="--c:${colorFor(r.country)}"><span>${r.country}</span><span>${r.value.toFixed(1)}%</span></div>`
-        ).join("")
-      );
-
-    // Keep tooltip on screen
-    const tw = tooltip.node().offsetWidth;
-    const left = event.clientX + 16 + tw > window.innerWidth ? event.clientX - tw - 16 : event.clientX + 16;
-    tooltip.style("left", left + "px").style("top", event.clientY + 12 + "px");
-  })
-  .on("mouseleave", () => {
-    hoverRule.style("display", "none");
-    tooltip.attr("hidden", true);
-  });
-
-render();
