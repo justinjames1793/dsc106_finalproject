@@ -20,6 +20,10 @@ export const SHORT = {
   GBR: "UK", FRA: "France", ITA: "Italy", BRA: "Brazil", KOR: "S. Korea",
 };
 const FLAG_CODE = { USA: "us", CHN: "cn", JPN: "jp", DEU: "de", IND: "in", GBR: "gb", FRA: "fr", ITA: "it", BRA: "br", KOR: "kr" };
+
+export const ABBR = Object.fromEntries(
+  Object.entries(FLAG_CODE).map(([iso, c]) => [iso, iso === "GBR" ? "UK" : c.toUpperCase()])
+);
 export const flagSrc = (iso) => `assets/flags/${FLAG_CODE[iso]}.svg`;
 
 // ---------- color roles ----------

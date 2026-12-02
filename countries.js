@@ -1,8 +1,7 @@
 // The promises section: flags ranked by GDP -> one country's scorecard -> its promises one at a time.
-import { NAMES, SHORT, flagSrc, RESULT, VERDICT, resultSentence, promiseSentence, showTip, hideTip } from "./util.js";
+import { NAMES, SHORT, ABBR, flagSrc, RESULT, VERDICT, resultSentence, promiseSentence, showTip, hideTip } from "./util.js";
 import { createMap } from "./map.js";
 import { createPromiseChart, resultBadge } from "./promise.js";
-
 const d3 = window.d3;
 
 // Rules every country shares, then each country's own exceptions (shown under its scorecard)
@@ -28,8 +27,8 @@ export function createCountries({ world, energy, scorecard, countryScores, serie
   let iso = null, steps = [], stepIdx = 0, showAll = false;
 
   const strip = d3.select("#flag-strip").selectAll("button").data(ranked).join("button")
-    .attr("type", "button").attr("class", "flag-btn").attr("title", (c) => `#${c.gdp_rank} economy by GDP`)
-    .html((c) => `<span class="rank">#${c.gdp_rank}</span><img src="${flagSrc(c.iso3)}" alt=""><span class="fname">${SHORT[c.iso3]}</span><span class="fbadge">?</span>`)
+    .attr("type", "button").attr("class", "flag-btn").attr("title", (c) => `${NAMES[c.iso3]} · #${c.gdp_rank} economy by GDP`)
+    .html((c) => `<span class="rank">#${c.gdp_rank}</span><img src="${flagSrc(c.iso3)}" alt=""><span class="fname full">${SHORT[c.iso3]}</span><span class="fname abbr">${ABBR[c.iso3]}</span><span class="fbadge">?</span>`)
     .on("click", (e, c) => open(c.iso3));
 
   const miniMap = createMap({ el: "#country-map", world, energy, focus: Object.keys(NAMES), width: 360, height: 220, isolate: true });

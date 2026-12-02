@@ -348,7 +348,6 @@ main { padding: 0 1.5rem; }
 }
 
 .flag-btn { flex-wrap: nowrap; white-space: nowrap; }
-.flag-btn .fname { overflow: hidden; text-overflow: ellipsis; }
 
 .tooltip hr { border: none; border-top: 1px solid var(--grid); margin: 0.4rem 0; }
 .flag-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
@@ -361,3 +360,6 @@ main { padding: 0 1.5rem; }
 body.no-select, body.no-select * { user-select: none !important; -webkit-user-select: none !important; }
 
 html.drawing { scroll-snap-type: none; scroll-behavior: auto; }
+
+.flag-btn .fname.full, .flag-btn .rank { display: none; }
+.flag-btn .fbadge { padding: 0 0.35rem; }
