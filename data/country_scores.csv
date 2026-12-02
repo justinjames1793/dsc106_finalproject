@@ -1,0 +1,11 @@
+iso3,country,scored,kept,kept_share,verdict,deadline_passed,deadline_passed_met,main_promises,gdp_usd_2015,gdp_rank
+USA,United States,3,1,0.33,fail,0,0,Cut power-plant emissions 32% vs 2005 by 2030; Cut emissions 50-52% by 2030 (Paris pledge),22731468331925.0,1
+CHN,China,12,10,0.83,pass,5,3,15% non-fossil energy by 2020; 25% non-fossil energy by 2030,18484494644732.0,2
+JPN,Japan,6,1,0.17,fail,1,0,3% new energy (excl. hydro) by 2010; 70% zero-emission power by 2030; 36-38% renewable power by 2030,4708167683578.0,3
+DEU,Germany,8,6,0.75,pass,2,1,35% renewable power by 2020; 80% renewable power by 2030; Cut energy use 20% vs 2008 by 2020,3677048776154.0,4
+IND,India,5,3,0.6,fail,3,3,15% renewable power by 2020; 20% renewable power by 2022; 35% renewable power by 2027,3434122552915.0,5
+GBR,United Kingdom,4,2,0.5,fail,2,1,10% renewable power by 2010; 30% renewable power by 2020; No coal power by 2025; 95% clean power by 2030,3318626965007.0,6
+FRA,France,6,2,0.33,fail,3,2,40% renewable power by 2030; Cut nuclear to 50% of power by 2030; Cut coal use 37% by 2023,2720362347820.0,7
+ITA,Italy,1,1,1.0,pass,0,0,55% renewable power by 2030,2034347191418.0,8
+BRA,Brazil,5,5,1.0,pass,0,0,80%+ renewable power by 2030; 48% renewables in all energy by 2029,2028136327872.0,9
+KOR,South Korea,6,1,0.17,fail,3,0,5% renewables in all energy by 2020; 20% renewable power by 2030,1917295522782.0,10
