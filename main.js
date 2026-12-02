@@ -11,7 +11,7 @@ const d3 = window.d3;
 const num = (v) => (v === "" || v == null ? null : +v);
 
 const [energyRows, gdpRows, policyRows, scoreRows, countryRows, seriesRows, world] = await Promise.all([
-  d3.csv("data/energy.csv", (d) => {
+  d3.csv("data/review/energy_world.csv", (d) => {
     const row = { iso3: d.iso3, country: d.country, year: +d.year, main_clean_source: d.main_clean_source || null };
     for (const [k, v] of Object.entries(d)) if (k.endsWith("_share_elec") || k === "fossil_consumption_twh") row[k] = num(v);
     return row;
