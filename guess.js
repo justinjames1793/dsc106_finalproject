@@ -97,16 +97,19 @@ export function createGuess({ scorecard, seriesById, order }) {
     d3.select("#guess-reveal").property("disabled", !guess.has(last));
   }
 
-  // drawing: stop the browser from selecting page text, and keep following the pointer even outside the chart
+  // drawing: stop the browser from selecting page text, pause scroll snapping, and keep following the pointer even outside the chart
   let drawing = false;
   const stop = (e) => {
+    if (!drawing) return;
     drawing = false;
     document.body.classList.remove("no-select");
+    document.documentElement.classList.remove("drawing");
     if (e && svg.node().hasPointerCapture?.(e.pointerId)) svg.node().releasePointerCapture(e.pointerId);
   };
   svg.on("pointerdown", (e) => {
     e.preventDefault();
     drawing = true;
+    document.documentElement.classList.add("drawing");
     document.body.classList.add("no-select");
     svg.node().setPointerCapture?.(e.pointerId);
     drawAt(e);
@@ -114,7 +117,8 @@ export function createGuess({ scorecard, seriesById, order }) {
     .on("pointermove", (e) => { if (drawing) { e.preventDefault(); drawAt(e); } })
     .on("pointerup pointercancel lostpointercapture", stop);
   svg.on("selectstart", (e) => e.preventDefault()).on("dragstart", (e) => e.preventDefault());
-
+  svg.on("wheel", (e) => { if (drawing) e.preventDefault(); }, { passive: false });
+  
   function reveal() {
     if (!state || state.revealed) return;
     const { r, x, y, line, hidden, revealPath, endLabel, all, guess, ty } = state;
@@ -151,3 +155,8 @@ export function createGuess({ scorecard, seriesById, order }) {
 
   load(countries.includes("DEU") ? "DEU" : countries[0]);
 }
+
+
+
+
+

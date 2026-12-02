@@ -359,3 +359,5 @@ main { padding: 0 1.5rem; }
 /* no text highlighting while drawing a guess */
 #guess-chart svg { user-select: none; -webkit-user-select: none; touch-action: none; }
 body.no-select, body.no-select * { user-select: none !important; -webkit-user-select: none !important; }
+
+html.drawing { scroll-snap-type: none; scroll-behavior: auto; }
