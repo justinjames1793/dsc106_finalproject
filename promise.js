@@ -1,188 +1,130 @@
-// Section 2b: promise vs. pace for one country and one promise.
-import { STATUS, METRIC_LABELS, LAST_YEAR, scorePromise, projectedAt, showTip, hideTip, fmt } from "./util.js";
+// One promise on a timeline: what happened (solid line), the target (diamond),
+// and where recent pace leads (dashed line + shaded wedge). The promise itself is written in the title above.
+import { RESULT, measureLabel, isChange, fmtVal, shareTop, showTip, hideTip } from "./util.js";
 
 const d3 = window.d3;
-const W = 860, H = 400, M = { top: 28, right: 150, bottom: 74, left: 48 };
-const X_END = 2030;
-const CATEGORY_LABELS = {
-  paris_pledge: "Paris pledges (NDCs)",
-  renewables_target: "Renewable energy targets",
-  emissions_target: "Emissions targets",
-  other: "Other plans",
-};
 
-export function createPromiseChart({ energy, pace, promises, policies, names }) {
-  const countries = [...new Set(promises.map((p) => p.iso3))];
-  let iso = countries[0];
-  let promiseIdx = 0;
-  const shownCategories = new Set(Object.keys(CATEGORY_LABELS));
-
-  const x = d3.scaleLinear().domain([2000, X_END]).range([M.left, W - M.right]);
-  const y = d3.scaleLinear().domain([0, 100]).range([H - M.bottom, M.top]); // always 0-100: never truncate a share
-  const line = d3.line().defined((d) => d.value != null).x((d) => x(d.year)).y((d) => y(d.value));
-
-  const svg = d3.select("#promise-chart").append("svg").attr("viewBox", [0, 0, W, H]);
-  svg.append("g").attr("class", "grid").attr("transform", `translate(${M.left},0)`)
-    .call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.left - M.right)).tickFormat(""));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`)
-    .call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(7));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${M.left},0)`)
-    .call(d3.axisLeft(y).ticks(5).tickFormat((d) => `${d}%`));
-  const yTitle = svg.append("text").attr("class", "axis-title").attr("x", M.left).attr("y", M.top - 10);
-  svg.append("text").attr("class", "axis-title").attr("x", M.left).attr("y", H - 4).text("↑ Each square is a policy in the database, by year. Hover for details.");
+export function createPromiseChart(el, { width = 900, height = 380 } = {}) {
+  const W = width, H = height, M = { top: 26, right: 150, bottom: 30, left: 50 };
+  const svg = d3.select(el).append("svg").attr("viewBox", [0, 0, W, H]);
+  const gridG = svg.append("g").attr("class", "grid").attr("transform", `translate(${M.left},0)`);
+  const xAxisG = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`);
+  const yAxisG = svg.append("g").attr("class", "axis").attr("transform", `translate(${M.left},0)`);
+  const yTitle = svg.append("text").attr("class", "axis-title").attr("x", M.left).attr("y", M.top - 12);
+  const zeroLine = svg.append("line").attr("class", "zero-line");
 
   const wedge = svg.append("path").attr("class", "wedge");
   const projMid = svg.append("path").attr("class", "proj-mid");
-  const projLabel = svg.append("text").attr("class", "annot muted");
   const madeLine = svg.append("line").attr("class", "made-line");
   const madeLabel = svg.append("text").attr("class", "annot muted");
+  const deadline = svg.append("line").attr("class", "made-line");
   const actual = svg.append("path").attr("class", "line-actual");
   const endLabel = svg.append("text").attr("class", "annot");
-  const target = svg.append("path").attr("class", "target").attr("d", d3.symbol(d3.symbolDiamond, 120)());
-  const targetLabel = svg.append("text").attr("class", "annot");
-  const ticksG = svg.append("g");
-  const hoverRule = svg.append("line").attr("class", "hover-rule").attr("y1", M.top).attr("y2", H - M.bottom).style("display", "none");
+  const target = svg.append("path").attr("class", "target").attr("d", d3.symbol(d3.symbolDiamond, 130)());
+  const rightLabels = svg.append("g"); // target + recent-pace labels in the right margin
+  const hoverRule = svg.append("line").attr("class", "hover-rule").style("display", "none");
   const hoverDot = svg.append("circle").attr("class", "hover-dot").attr("r", 5).style("display", "none");
+  const hit = svg.append("rect").attr("fill", "transparent");
 
-  // ---------- controls ----------
-  function renderButtons() {
-    d3.select("#country-buttons").selectAll("button").data(countries).join("button")
-      .attr("type", "button").classed("active", (d) => d === iso).text((d) => names.get(d) ?? d)
-      .on("click", (e, d) => select(d));
-    const list = promises.filter((p) => p.iso3 === iso);
-    d3.select("#promise-buttons").selectAll("button").data(list).join("button")
-      .attr("type", "button").classed("active", (d, i) => i === promiseIdx).text((d) => d.short_name)
-      .on("click", (e, d) => { promiseIdx = list.indexOf(d); render(); });
-  }
+  let x, y, current = null, series = [];
 
-  d3.select("#policy-filter").selectAll("label").data(Object.entries(CATEGORY_LABELS)).join("label")
-    .html(([k, label]) => `<input type="checkbox" value="${k}" checked> ${label}`)
-    .select("input").on("change", (e) => {
-      if (e.target.checked) shownCategories.add(e.target.value); else shownCategories.delete(e.target.value);
-      renderTicks();
-    });
-
-  // ---------- render ----------
-  function current() { return promises.filter((p) => p.iso3 === iso)[promiseIdx]; }
-
-  function render() {
-    renderButtons();
-    const p = current();
-    const name = names.get(iso) ?? iso;
-    const metric = p.measurable === "yes" ? p.metric : "renewables_share_elec";
-    yTitle.text(`${name}: ${METRIC_LABELS[metric].toLowerCase()}${p.measurable === "yes" ? "" : " (shown for context)"}`);
-    d3.select("#promise-title").text(`Promise vs. pace: ${name}`);
-
-    const series = [...energy.get(iso).values()].map((d) => ({ year: d.year, value: d[metric] })).sort((a, b) => a.year - b.year);
-    actual.datum(series).transition().duration(500).attr("d", line);
-    const last = series.filter((d) => d.value != null).at(-1);
-    endLabel.transition().duration(500).attr("x", x(last.year) - 4).attr("y", y(last.value) - 10)
-      .attr("text-anchor", "end").text(`${last.year}: ${fmt(last.value)}`);
-
-    // projection wedge: slowest -> fastest 5-year pace since 2010; dashed = 2019-24 pace
-    const pr = pace.get(`${iso}|${metric}`);
-    if (pr) {
-      const area = [
-        { year: LAST_YEAR, lo: pr.value_2024, hi: pr.value_2024 },
-        { year: X_END, lo: pr.proj2030_low, hi: pr.proj2030_high },
-      ];
-      wedge.datum(area).transition().duration(500)
-        .attr("d", d3.area().x((d) => x(d.year)).y0((d) => y(d.lo)).y1((d) => y(d.hi)));
-      projMid.datum([{ year: LAST_YEAR, value: pr.value_2024 }, { year: X_END, value: pr.proj2030_mid }])
-        .transition().duration(500).attr("d", line);
-      projLabel.transition().duration(500).attr("x", x(X_END) + 6).attr("y", y(pr.proj2030_mid) + 4)
-        .text(`2030 at recent pace: ${fmt(pr.proj2030_mid)}`);
-    }
-
-    // the promise
-    madeLine.transition().duration(500).attr("x1", x(p.year_made)).attr("x2", x(p.year_made))
-      .attr("y1", M.top).attr("y2", H - M.bottom);
-    madeLabel.transition().duration(500).attr("x", x(p.year_made) + 4).attr("y", M.top + 12).text(`Promise made ${p.year_made}`);
-    if (p.measurable === "yes") {
-      target.style("display", null).transition().duration(500)
-        .attr("transform", `translate(${x(p.target_year)},${y(p.target_value)})`);
-      const right = x(p.target_year) > W - M.right - 40;
-      targetLabel.style("display", null).transition().duration(500)
-        .attr("x", x(p.target_year) + (right ? -10 : 10)).attr("y", y(p.target_value) + (p.target_value < 8 ? -12 : 4))
-        .attr("text-anchor", right ? "end" : "start")
-        .text(`Promise: ${p.direction === "at_most" ? "≤ " : ""}${p.target_value}% by ${p.target_year}`);
+  function show(r, data, { duration = 600 } = {}) {
+    current = r;
+    series = data;
+    const end = Math.max(2030, r.target_year);
+    x = d3.scaleLinear().domain([2000, end]).range([M.left, W - M.right]);
+    if (isChange(r)) {
+      const vals = [...data.map((d) => d.value), r.target, r.proj_low, r.proj_high, 0].filter((v) => v != null && !Number.isNaN(v));
+      y = d3.scaleLinear().domain([Math.min(-10, d3.min(vals) - 8), Math.max(10, d3.max(vals) + 8)]).nice().range([H - M.bottom, M.top]);
     } else {
-      target.style("display", "none");
-      targetLabel.style("display", "none");
+      // shares always start at 0 (never truncated); the top fits the data
+      y = d3.scaleLinear().domain([0, shareTop([...data.map((d) => d.value), r.target, r.proj_high])]).range([H - M.bottom, M.top]);
     }
+    const t = svg.transition().duration(duration);
+    const line = d3.line().x((d) => x(d.year)).y((d) => y(d.value));
 
-    renderStatus(p);
-    renderTicks();
-  }
+    gridG.transition(t).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.left - M.right)).tickFormat(""));
+    xAxisG.transition(t).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(7));
+    yAxisG.transition(t).call(d3.axisLeft(y).ticks(5).tickFormat((d) => (isChange(r) ? `${d > 0 ? "+" : ""}${d}%` : `${d}%`)));
+    yTitle.text(measureLabel(r));
+    zeroLine.style("display", isChange(r) ? null : "none").attr("x1", M.left).attr("x2", W - M.right).attr("y1", y(0)).attr("y2", y(0));
 
-  function renderStatus(p) {
-    const s = scorePromise(p, energy, pace, 2026);
-    const st = STATUS[s];
-    const series = energy.get(p.iso3);
-    let why = "";
-    if (s === "met" || s === "missed") {
-      why = `It reached ${fmt(series.get(p.target_year)?.[p.metric])} in ${p.target_year}.`;
-    } else if (s === "ahead") {
-      why = `It was already at ${fmt(series.get(LAST_YEAR)?.[p.metric])} in ${LAST_YEAR}, ahead of the ${p.target_year} deadline.`;
-    } else if (s === "on_pace" || s === "off_pace") {
-      why = `At its 2019–2024 pace it reaches about ${fmt(projectedAt(p, energy, pace, p.target_year))} by ${p.target_year}.`;
-    } else if (s === "withdrawn") {
-      why = `Withdrawn in ${p.withdrawn_year}. The policy database lists it as Ended, though its target year is ${p.target_year}. Our data cannot measure an emissions target, so the chart shows renewables for context.`;
+    actual.datum(data).transition(t).attr("d", line);
+    const last = data.at(-1);
+
+    const xm = x(Math.max(2000, r.year_made)); // promises made before 2000 are pinned to the left edge
+    madeLine.transition(t).attr("x1", xm).attr("x2", xm).attr("y1", M.top).attr("y2", H - M.bottom);
+    // "Promised" label sits at whichever end (top/bottom) is farther from the line at that year
+    const atMade = data.find((d) => d.year === r.year_made)?.value ?? last.value;
+    const madeTop = y(atMade) > (M.top + H - M.bottom) / 2;
+    madeLabel.transition(t).attr("x", xm + 4).attr("y", madeTop ? M.top + 12 : H - M.bottom - 8)
+      .text(r.year_made < 2000 ? `Promised ${r.year_made} ←` : `Promised ${r.year_made}`);
+    deadline.transition(t).attr("x1", x(r.target_year)).attr("x2", x(r.target_year)).attr("y1", M.top).attr("y2", H - M.bottom);
+
+    // labels that live in the right margin, nudged apart so they never overlap
+    const labels = [];
+    const hasTarget = r.result !== "withdrawn";
+    target.style("display", hasTarget ? null : "none");
+    if (hasTarget) {
+      target.transition(t).attr("transform", `translate(${x(r.target_year)},${y(r.target)})`);
+      labels.push({ y: y(r.target), text: `Target ${r.direction === "at_most" && !isChange(r) ? "≤ " : ""}${fmtVal(r.target, r)}`, cls: "annot strong" });
+    }
+    const future = !r.deadline_passed && r.projected_at_deadline != null && !Number.isNaN(r.projected_at_deadline);
+    if (future) {
+      const v24 = r.value_2024;
+      const area = [{ year: 2024, lo: v24, hi: v24 }, { year: r.target_year, lo: r.proj_low, hi: r.proj_high }];
+      wedge.style("display", null).datum(area).transition(t).attr("d", d3.area().x((d) => x(d.year)).y0((d) => y(d.lo)).y1((d) => y(d.hi)));
+      projMid.style("display", null).datum([{ year: 2024, value: v24 }, { year: r.target_year, value: r.projected_at_deadline }]).transition(t).attr("d", line);
+      const py = y(r.projected_at_deadline);
+      if (hasTarget && Math.abs(py - y(r.target)) < 16) {
+        labels[0].text += ` · pace ${fmtVal(r.projected_at_deadline, r)}`; // too close: merge into one label
+      } else {
+        labels.push({ y: py, text: `Recent pace ${fmtVal(r.projected_at_deadline, r)}`, cls: "annot muted" });
+      }
     } else {
-      why = "Our data cannot measure this promise.";
+      wedge.style("display", "none");
+      projMid.style("display", "none");
     }
-    d3.select("#promise-status").html(
-      `<span class="badge" style="background:${st.color}">${st.icon} ${st.label}</span>` +
-      `<p><strong>${p.promise_text}</strong> (promised ${p.year_made}). ${why}` +
-      (p.verified !== "yes" ? ` <span class="t-muted" style="color:#666">· target not yet verified</span>` : "") + `</p>`);
+    let passedLabel = null;
+    if (hasTarget && r.deadline_passed) {
+      const actualY = y(r.actual_at_deadline ?? r.target);
+      const nearEnd = Math.abs(x(r.target_year) - x(last.year)) < 110 && Math.abs(y(r.target) - y(last.value)) < 34;
+      const above = nearEnd ? true : actualY > y(r.target); // put it on the side away from the line
+      passedLabel = { ...labels.shift(), x: x(r.target_year), y: y(r.target) + (above ? -14 : 18), mid: true, above };
+    }
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
+    const lx = x(r.target_year) + 10;
+    const all = passedLabel ? [...labels, passedLabel] : labels;
+    rightLabels.selectAll("text").data(all).join("text").attr("class", (d) => d.cls)
+      .attr("dy", "0.35em").attr("text-anchor", (d) => (d.mid ? "middle" : "start"))
+      .attr("x", (d) => (d.mid ? d.x : lx)).text((d) => d.text).transition(t).attr("y", (d) => d.y);
+
+    // latest value: above or below the line, away from the target
+    const below = passedLabel?.above && Math.abs(x(r.target_year) - x(last.year)) < 110 ? true
+      : hasTarget && y(r.target) < y(last.value) && Math.abs(y(r.target) - y(last.value)) < 40;
+    // a passed target sitting near the line's end: put the latest value to the right of the line instead
+    const sideways = passedLabel && Math.abs(x(r.target_year) - x(last.year)) < 110 && Math.abs(y(r.target) - y(last.value)) < 34;
+    endLabel.transition(t).attr("x", sideways ? x(last.year) + 8 : x(last.year) - 6).attr("text-anchor", sideways ? "start" : "end")
+      .attr("y", sideways ? y(last.value) + 4 : below ? y(last.value) + 20 : y(last.value) - 12).text(`${last.year}: ${fmtVal(last.value, r)}`);
+
+    hit.attr("x", M.left).attr("y", M.top).attr("width", x(2024) - M.left).attr("height", H - M.top - M.bottom);
   }
 
-  function renderTicks() {
-    const p = current();
-    const list = policies.filter((d) => d.iso3 === iso && shownCategories.has(d.category) && d.year >= 2000 && d.year <= X_END);
-    // stack ticks that share a year so none overlap
-    const count = new Map();
-    const placed = list.map((d) => {
-      const k = count.get(d.year) ?? 0;
-      count.set(d.year, k + 1);
-      return { ...d, row: k };
-    });
-    ticksG.selectAll("rect")
-      .data(placed, (d) => d.policy_id)
-      .join("rect")
-      .attr("class", (d) => `policy-tick${d.policy_id === p.policy_id ? " is-promise" : ""}`)
-      .attr("x", (d) => x(d.year) - 3).attr("width", 6).attr("height", 6).attr("rx", 1)
-      .attr("y", (d) => H - M.bottom + 28 + Math.min(d.row, 4) * 8)
-      .on("mousemove", (event, d) => showTip(event,
-        `<div class="t-title">${d.title} (${d.year})</div>` +
-        `<div class="t-muted">${CATEGORY_LABELS[d.category]} · ${d.binding} · status: ${d.status}</div>` +
-        `<div>${d.description}${d.description.length >= 280 ? "…" : ""}</div>`))
-      .on("mouseleave", hideTip);
-  }
+  hit.on("mousemove", (event) => {
+    if (!current) return;
+    const yr = Math.round(x.invert(d3.pointer(event)[0]));
+    const d = series.find((s) => s.year === yr);
+    if (!d) return;
+    hoverRule.style("display", null).attr("x1", x(yr)).attr("x2", x(yr)).attr("y1", M.top).attr("y2", H - M.bottom);
+    hoverDot.style("display", null).attr("cx", x(yr)).attr("cy", y(d.value));
+    showTip(event, `<div class="t-title">${yr}</div><div>${measureLabel(current)}: <strong>${fmtVal(d.value, current)}</strong></div>`);
+  }).on("mouseleave", () => { hoverRule.style("display", "none"); hoverDot.style("display", "none"); hideTip(); });
 
-  // crosshair readout on the actual line
-  svg.append("rect").attr("x", M.left).attr("y", M.top).attr("width", x(LAST_YEAR) - M.left).attr("height", H - M.top - M.bottom)
-    .attr("fill", "transparent")
-    .on("mousemove", (event) => {
-      const p = current();
-      const metric = p.measurable === "yes" ? p.metric : "renewables_share_elec";
-      const yr = Math.round(x.invert(d3.pointer(event)[0]));
-      const v = energy.get(iso)?.get(yr)?.[metric];
-      if (v == null) return;
-      hoverRule.style("display", null).attr("x1", x(yr)).attr("x2", x(yr));
-      hoverDot.style("display", null).attr("cx", x(yr)).attr("cy", y(v));
-      showTip(event, `<div class="t-title">${yr}</div><div>${METRIC_LABELS[metric]}: <strong>${fmt(v)}</strong></div>`);
-    })
-    .on("mouseleave", () => { hoverRule.style("display", "none"); hoverDot.style("display", "none"); hideTip(); });
-
-  function select(code) {
-    if (!countries.includes(code)) return false;
-    iso = code;
-    promiseIdx = 0;
-    render();
-    return true;
-  }
-
-  render();
-  return { select };
+  return { show };
 }
+
+export const resultBadge = (res) => {
+  const s = RESULT[res];
+  return `<span class="badge" style="background:${s.color}">${s.icon} ${s.label}</span>`;
+};

@@ -1,0 +1,62 @@
+promise_id,iso3,policy_id,also_in,year_made,short_label,measure_group,metric,calc,base_year,direction,target,target_year,main,include,flag,note
+BRA-1,BRA,211001626,,2002,10% power from wind/biomass/small hydro by 2027,Electricity,renewables_share_elec,nonhydro,,at_least,10.0,2027,no,yes,,PROINFA: alternative sources = wind/biomass/small hydro; non-hydro renewables used as the measure
+BRA-2,BRA,211002012,,2008,80%+ renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,80.0,2030,yes,yes,,Brazil was above 80% when it promised; it fell to 74% in the 2014-15 drought
+BRA-3,BRA,211001460,,2015,23%+ non-hydro renewable power by 2030,Electricity,renewables_share_elec,nonhydro,,at_least,23.0,2030,no,yes,Text mixes two targets (28-33% and 23%); result is the same under both,
+BRA-4,BRA,211000029,260406751,2019,81% renewable power by 2029,Electricity,renewables_share_elec,level,,at_least,81.0,2029,no,yes,,PDE 2034 (2025) restates 86% by 2034
+BRA-5,BRA,211000029,,2019,48% renewables in all energy by 2029,All energy,renewables_share_energy,level,,at_least,48.0,2029,yes,yes,,
+CHN-1,CHN,211001812,,2007,10% renewables in all energy by 2010,All energy,renewables_share_energy,level,,at_least,10.0,2010,no,yes,,
+CHN-2,CHN,211002482,211001812,2006,15% renewables in all energy by 2020,All energy,renewables_share_energy,level,,at_least,15.0,2020,no,yes,OWID counts primary energy differently from China's official method (coal-equivalent),
+CHN-3,CHN,211000116,,2013,Coal under 65% of all energy by 2017,All energy,coal_share_energy,level,,at_most,65.0,2017,no,yes,,
+CHN-4,CHN,211000113,,2014,Coal at most 62% of all energy by 2020,All energy,coal_share_energy,level,,at_most,62.0,2020,no,yes,,
+CHN-5,CHN,211000888,211002010;211000020;211000019,2014,15% non-fossil energy by 2020,All energy,low_carbon_share_energy,level,,at_least,15.0,2020,yes,yes,OWID counts primary energy differently from China's official method (coal-equivalent),
+CHN-6,CHN,211105425,,2021,20% non-fossil energy by 2025,All energy,low_carbon_share_energy,level,,at_least,20.0,2025,no,yes,,Also the 2014/2016 goal of 20% by 2030
+CHN-7,CHN,220205871,220205760;211205602,2021,25% non-fossil energy by 2030,All energy,low_carbon_share_energy,level,,at_least,25.0,2030,yes,yes,,
+CHN-8,CHN,260406776,,2025,30%+ non-fossil energy by 2035,All energy,low_carbon_share_energy,level,,at_least,30.0,2035,no,yes,,
+CHN-9,CHN,211003206,,2019,35% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,35.0,2030,no,yes,,
+CHN-10,CHN,241006520,,2021,33% renewable power by 2025,Electricity,renewables_share_elec,level,,at_least,33.0,2025,no,yes,,
+CHN-11,CHN,241006520,,2021,18% non-hydro renewable power by 2025,Electricity,renewables_share_elec,nonhydro,,at_least,18.0,2025,no,yes,,
+CHN-12,CHN,220205872,,2022,39% non-fossil power by 2025,Electricity,low_carbon_share_elec,level,,at_least,39.0,2025,no,yes,,
+DEU-1,DEU,211000859,211002513,2010,35% renewable power by 2020,Electricity,renewables_share_elec,level,,at_least,35.0,2020,yes,yes,,
+DEU-2,DEU,211000035,211002513,2014,40-45% renewable power by 2025,Electricity,renewables_share_elec,level,,at_least,40.0,2025,no,yes,,
+DEU-3,DEU,211000859,,2010,50% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,50.0,2030,no,yes,,
+DEU-4,DEU,211005250,240306324,2020,65% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,65.0,2030,no,yes,,
+DEU-5,DEU,240306365,240306363;250306607,2023,80% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,80.0,2030,yes,yes,Target is share of electricity consumption; we use generation (Germany is a net importer since 2023),
+DEU-6,DEU,211000859,,2010,Cut energy use 20% vs 2008 by 2020,Energy use,primary_energy_consumption,change_pct,2008.0,at_most,-20.0,2020,yes,yes,,
+DEU-7,DEU,220205836,,2019,Cut energy use 30% vs 2008 by 2030,Energy use,primary_energy_consumption,change_pct,2008.0,at_most,-30.0,2030,no,yes,,
+DEU-8,DEU,211005249,,2020,No coal power by 2038,Electricity,coal_share_elec,level,,at_most,0.0,2038,no,yes,,Coal exit law
+DEU-9,DEU,211000859,220205836,2010,30% renewables in all energy by 2030,All energy,renewables_share_energy,level,,at_least,30.0,2030,no,no,Target is gross final energy; we only have primary energy,Excluded: measure mismatch
+FRA-1,FRA,211001211,211000945,2005,10% renewables in all energy by 2010,All energy,renewables_share_energy,level,,at_least,10.0,2010,no,yes,One source says renewable electricity and the other says all energy,
+FRA-2,FRA,211001659,,2015,40% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,40.0,2030,yes,yes,,
+FRA-3,FRA,211001659,,2015,Cut nuclear to 50% of power by 2030,Electricity,nuclear_share_elec,level,,at_most,50.0,2030,yes,yes,,
+FRA-4,FRA,211001659,,2015,32% renewables in all energy by 2030,All energy,renewables_share_energy,level,,at_least,32.0,2030,no,yes,"Probably gross final energy, which we don't have; off pace under both",
+FRA-5,FRA,211000622,,2016,Cut coal use 27.6% by 2018,Energy use,coal_consumption,change_pct,2012.0,at_most,-27.6,2018,no,yes,Base year assumed 2012 (the plan's reference year); the text doesn't say,
+FRA-6,FRA,211000622,,2016,Cut coal use 37% by 2023,Energy use,coal_consumption,change_pct,2012.0,at_most,-37.0,2023,yes,yes,Base year assumed 2012 (the plan's reference year); the text doesn't say,
+GBR-1,GBR,211002951,,2000,10% renewable power by 2010,Electricity,renewables_share_elec,level,,at_least,10.0,2010,yes,yes,,
+GBR-2,GBR,211002514,,2009,30% renewable power by 2020,Electricity,renewables_share_elec,level,,at_least,30.0,2020,yes,yes,,
+GBR-3,GBR,211005259,211002950,2017,No coal power by 2025,Electricity,coal_share_elec,level,,at_most,0.0,2025,yes,yes,,From the Clean Growth Strategy (2017) restated in the 25 Year Environment Plan (2019)
+GBR-4,GBR,250306616,,2024,95% clean power by 2030,Electricity,low_carbon_share_elec,level,,at_least,95.0,2030,yes,yes,Target covers Great Britain only; we use the whole UK,
+GBR-5,GBR,211002514,211002039,2009,15% renewables in all energy by 2020,All energy,renewables_share_energy,level,,at_least,15.0,2020,no,no,Target is gross final energy; we only have primary energy,Excluded: measure mismatch
+IND-1,IND,211001885,,2008,15% renewable power by 2020,Electricity,renewables_share_elec,level,,at_least,15.0,2020,yes,yes,Recommendation not a binding target,
+IND-2,IND,211001939,,2018,20% renewable power by 2022,Electricity,renewables_share_elec,level,,at_least,20.0,2022,yes,yes,,
+IND-3,IND,211003341,,2018,21% renewable power purchases by 2022,Electricity,renewables_share_elec,level,,at_least,21.0,2022,no,yes,Obligation on electricity distributors not the whole grid,
+IND-4,IND,230206091,211001939,2023,35% renewable power by 2027,Electricity,renewables_share_elec,level,,at_least,35.0,2027,yes,yes,,
+IND-5,IND,230206091,,2023,44% renewable power by 2032,Electricity,renewables_share_elec,level,,at_least,44.0,2032,no,yes,,
+ITA-1,ITA,211001960,,2013,22% renewables in all energy by 2020,All energy,renewables_share_energy,level,,at_least,22.0,2020,yes,no,Promise is in gross final energy (the EU measure); the 22% primary-energy figure was the plan's own conversion,Excluded: measure mismatch
+ITA-2,ITA,211005241,,2019,55% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,55.0,2030,yes,yes,,
+ITA-3,ITA,211002038,211005241,2010,17% renewables in all energy by 2020,All energy,renewables_share_energy,level,,at_least,17.0,2020,no,no,Target is gross final energy; we only have primary energy,Excluded: measure mismatch
+JPN-1,JPN,211002518,211002117,1996,3% new energy (excl. hydro) by 2010,All energy,renewables_share_energy,nonhydro_energy,,at_least,3.0,2010,yes,yes,'New energy' is defined by Japan's government; we use non-hydro renewables,
+JPN-2,JPN,211000058,,2010,70% zero-emission power by 2030,Electricity,low_carbon_share_elec,level,,at_least,70.0,2030,yes,yes,,Replaced in 2014 after Fukushima
+JPN-3,JPN,211000061,211000047;211003050;211001162,2014,22-24% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,22.0,2030,no,yes,,
+JPN-4,JPN,211000061,211001162,2014,20-22% nuclear power by 2030,Electricity,nuclear_share_elec,level,,at_least,20.0,2030,no,yes,,
+JPN-5,JPN,211000061,,2014,Coal down to 26% of power by 2030,Electricity,coal_share_elec,level,,at_most,26.0,2030,no,yes,,
+JPN-6,JPN,211105427,,2021,36-38% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,36.0,2030,yes,yes,,
+KOR-1,KOR,211002875,,2009,6% renewables in all energy by 2020,All energy,renewables_share_energy,level,,at_least,6.0,2020,no,yes,Korea's 'new and renewable' also counts waste and fuel cells,
+KOR-2,KOR,211000056,211000060,2014,5% renewables in all energy by 2020,All energy,renewables_share_energy,level,,at_least,5.0,2020,yes,yes,Korea's 'new and renewable' also counts waste and fuel cells,Plans give 5.0-5.2%
+KOR-3,KOR,211002875,211000056;211000060,2009,11% renewables in all energy by 2030,All energy,renewables_share_energy,level,,at_least,11.0,2030,no,yes,Korea's 'new and renewable' also counts waste and fuel cells,2014 plans moved this to 2035
+KOR-4,KOR,211000066,,2015,11.7% renewable power by 2029,Electricity,renewables_share_elec,level,,at_least,11.7,2029,no,yes,,
+KOR-5,KOR,211003336,211005173;230806222;260406896,2017,20% renewable power by 2030,Electricity,renewables_share_elec,level,,at_least,20.0,2030,yes,yes,CPD text says 'energy'; the IEA source and the 2020 NDC say power,Raised to 21.6% (2023) and 21.7% (2025)
+KOR-6,KOR,211002534,,2012,17% renewable power from big utilities in 2024,Electricity,renewables_share_elec,level,,at_least,17.0,2024,no,yes,Quota applies to generators over 500 MW and counts fuel cells,
+KOR-7,KOR,211003346,,2020,40% renewable power by 2034,Electricity,renewables_share_elec,level,,at_least,40.0,2034,no,no,"Text says generation, but 'from 15.1% now' matches capacity",Excluded: probably a capacity target
+USA-1,USA,211000474,,2014,Cut power-plant emissions 32% vs 2005 by 2030,Power emissions,greenhouse_gas_emissions,change_pct,2005.0,at_most,-32.0,2030,yes,yes,,"Clean Power Plan; the database also lists its 2019 replacement, the Affordable Clean Energy rule"
+USA-2,USA,211005237,,2021,Cut emissions 50-52% by 2030 (Paris pledge),Economy emissions,,withdrawn,,at_most,-50.0,2030,yes,yes,Economy-wide emissions aren't in our data; scored only from the database's 'Ended' status,Database lists it as Ended before 2030
+USA-3,USA,250306676,,2024,Cut emissions 61-66% by 2035 (Paris pledge),Economy emissions,,withdrawn,,at_most,-61.0,2035,no,yes,Economy-wide emissions aren't in our data; scored only from the database's 'Ended' status,Database lists it as Ended before 2035

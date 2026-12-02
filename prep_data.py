@@ -7,7 +7,7 @@ Inputs (raw, committed to the repo):
     energy-data/owid-energy-data.csv                      Our World in Data energy
     API_NY.GDP.MKTP.KD_DS2_en_csv_v2_64492.csv           World Bank GDP (constant 2015 US$)
     policy_data/climate_policy_database_policies_export.csv  Climate Policy Database
-    data/promises.csv                                     hand-curated (David) - read only here
+    data/promise_list.csv                                 hand-curated promises (scored by scorecard.py)
 
 Outputs:
     data/energy.csv    one row per country-year, 2000-2024
@@ -71,7 +71,10 @@ title = p.policy_title.fillna("")
 keep = (ptype.str.contains("Renewables") & instr.str.contains("target", case=False)) | \
        title.str.contains(r"Nationally Determined|\bINDC\b|\bNDC\b|coal", case=False, regex=True)
 # always keep policies that a hand-curated promise points to
-promise_ids = pd.read_csv("data/promises.csv").policy_id if os.path.exists("data/promises.csv") else []
+promise_ids = []
+if os.path.exists("data/promise_list.csv"):
+    pl = pd.read_csv("data/promise_list.csv")
+    promise_ids = list(pl.policy_id) + [int(x) for a in pl.also_in.dropna() for x in str(a).split(";") if x]
 keep = keep | p.policy_id.isin(promise_ids)
 p = p[keep & p.decision_date.notna()]
 

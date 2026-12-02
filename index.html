@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Promises vs. Pace</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css" />
   <!-- D3 and TopoJSON are vendored in lib/ so the page also works offline at the showcase -->
   <script src="lib/d3.min.js"></script>
@@ -13,59 +14,57 @@
 <body>
   <main>
 
-    <!-- ===== 0. HOOK ===== -->
-    <header class="narrow">
-      <p class="kicker">DSC 106 Final Project</p>
-      <h1>Promises vs. Pace</h1>
-      <p class="subtitle">Are the world's biggest economies keeping their clean-energy promises?</p>
-      <p class="authors">David Yu · Emiliano Franco · Justin James · Adam Hamadene</p>
-    </header>
-
-    <section id="hook" class="narrow">
-      <p class="lede">
-        Since 2000, the ten largest economies have put <strong id="hook-count">hundreds of</strong>
-        clean-energy targets and climate pledges on paper. Some were met early. Some are falling
-        behind. One country walked away. Scroll to watch the world's electricity change, one promise at a time.
-      </p>
-      <p class="scroll-cue" aria-hidden="true">↓</p>
+    <!-- ===== TITLE + OPENING QUESTION ===== -->
+    <section id="picks" class="screen">
+      <div class="narrow">
+        <p class="kicker">DSC 106 Final Project</p>
+        <h1>Promises vs. Pace</h1>
+        <p class="subtitle">Are the world's biggest economies keeping their clean-energy promises?</p>
+        <p class="authors">David Yu · Emiliano Franco · Justin James · Adam Hamadene</p>
+        <p class="lede">These are the <strong>10 largest economies in the world by GDP</strong> (World Bank, 2024). For 25 years they have
+          set targets for cleaner energy: more renewable power, less coal, smaller emissions.</p>
+        <h2 class="question">Before you see the data: which of them do you think are keeping their promises?</h2>
+        <div id="pick-grid" class="pick-grid"></div>
+        <div class="pick-actions">
+          <button type="button" id="pick-lock" class="primary">Lock in my picks</button>
+          <span id="pick-count" class="t-muted">0 picked</span>
+          <span id="pick-msg" class="t-muted" aria-live="polite"></span>
+        </div>
+        <p class="scroll-cue" aria-hidden="true">Scroll ↓</p>
+      </div>
     </section>
 
-    <!-- ===== 1. SCROLLING MAP ===== -->
-    <section id="scrolly">
+    <!-- ===== 1. THE WORLD (scrolling map, no zoom) ===== -->
+    <section id="scrolly" class="screen">
       <div class="steps">
-        <div class="step" data-year="2000" data-highlight="" data-asof="2000">
+        <div class="step" data-year="2000">
+          <p class="step-year">First, the whole picture</p>
+          <p>Keep scrolling to watch where the world's electricity comes from, year by year. Darker countries burn more
+            coal, gas and oil for power. The 10 largest economies are outlined.</p>
+        </div>
+        <div class="step" data-year="2000">
           <p class="step-year">2000</p>
-          <p>Fossil fuels made about <strong>65%</strong> of the world's electricity. Darker countries burn
-            more coal, gas and oil for power. The ten largest economies are outlined.</p>
+          <p>Fossil fuels make <strong>65%</strong> of the world's electricity.</p>
         </div>
-        <div class="step" data-year="2010" data-highlight="DEU" data-asof="2010" data-zoom="1">
-          <p class="step-year">2010</p>
-          <p><strong>Germany</strong> promises that 35% of its electricity will come from renewables by 2020.
-            At the time it was at 17%. A pin marks each promise when it is made.</p>
-        </div>
-        <div class="step" data-year="2012" data-highlight="JPN" data-asof="2012" data-zoom="1">
+        <div class="step" data-year="2012">
           <p class="step-year">2012</p>
-          <p>After the Fukushima disaster, <strong>Japan</strong> shuts its nuclear plants. Fossil fuels jump
-            from 65% to 88% of its electricity in two years.</p>
+          <p>Demand grows fast, and most of it is met with coal. The fossil share <strong>rises to 68%</strong>.</p>
         </div>
-        <div class="step" data-year="2017" data-highlight="GBR,KOR" data-asof="2017">
-          <p class="step-year">2017</p>
-          <p>The <strong>UK</strong> commits to ending coal power by 2025. <strong>South Korea</strong> promises
-            20% renewable electricity by 2030. It was at 4%.</p>
+        <div class="step" data-year="2015">
+          <p class="step-year">2015</p>
+          <p>Almost every country signs the <strong>Paris Agreement</strong>. Solar and wind together still make under 5% of the world's power.</p>
         </div>
-        <div class="step" data-year="2020" data-highlight="DEU" data-asof="2020" data-zoom="1">
+        <div class="step" data-year="2020">
           <p class="step-year">2020</p>
-          <p>Germany's deadline arrives. It reached <strong>44%</strong>, nine points past its promise.
-            The pin turns into a check mark.</p>
+          <p>A wave of 2020 deadlines arrives. Fossil fuels are down to <strong>62%</strong>.</p>
         </div>
-        <div class="step" data-year="2024" data-highlight="GBR,KOR,USA" data-asof="2026">
+        <div class="step" data-year="2024">
           <p class="step-year">2024</p>
-          <p>The UK's coal share is under 1%. Korea is at 10%; at its recent pace it reaches about 15% by
-            2030, short of 20%. The <strong>US</strong>, whose 2021 Paris pledge promised a 50–52% emissions cut,
-            began leaving the agreement in 2025.</p>
+          <p>Solar and wind reach <strong>15%</strong>, up from 0.2% in 2000, and fossil fuels fall to <strong>59%</strong>.
+            But the world now uses twice as much electricity, so fossil power nearly doubled too.
+            Try <em>Main clean source</em> above the map to see what each country uses instead.</p>
         </div>
       </div>
-
       <div class="graphic">
         <div class="map-controls">
           <div class="toggle" role="group" aria-label="Color the map by">
@@ -76,101 +75,137 @@
           <div id="map-legend" class="legend"></div>
         </div>
         <div id="map"></div>
-        <p class="source">Share of electricity generation. Hover a country for its full mix; click an outlined
-          country to open it below. Data: Our World in Data; Climate Policy Database.</p>
+        <p class="source">Share of electricity generation. Hover a country for its full mix; click an outlined country to open its promises.
+          Data: Our World in Data.</p>
       </div>
     </section>
 
-    <!-- ===== 2. PROMISE VS PACE ===== -->
-    <section id="guess-section" class="narrow">
-      <h2>Before we show you: what happened in Germany?</h2>
-      <p>In 2010 Germany got 17% of its electricity from renewables and promised 35% by 2020.
-        <strong>Drag across the shaded area</strong> to draw what you think happened next.</p>
-      <div id="guess-chart" class="chart"></div>
-      <div class="guess-actions">
-        <button type="button" id="guess-reveal" disabled>Show me what happened</button>
-        <button type="button" id="guess-skip" class="link">Skip, just show me</button>
+    <!-- ===== 2. GUESS ===== -->
+    <section id="guess-section" class="screen">
+      <div class="narrow">
+        <h2>Your turn: what happened after the promise?</h2>
+        <p>Pick a country, then draw what you think happened next.</p>
+        <div id="guess-buttons" class="button-row"></div>
+        <p id="guess-prompt"></p>
+        <div id="guess-chart" class="chart"></div>
+        <div class="guess-actions">
+          <button type="button" id="guess-reveal" class="primary" disabled>Show me what happened</button>
+          <button type="button" id="guess-skip" class="link">Skip, just show me</button>
+          <span id="guess-result" class="result" aria-live="polite"></span>
+        </div>
       </div>
-      <p id="guess-result" class="result" aria-live="polite"></p>
     </section>
 
-    <section id="promise-section" class="narrow">
-      <h2 id="promise-title">Promise vs. pace</h2>
-      <p>Pick a country and one of its promises. The solid line is what happened. The diamond is what was
-        promised. The shaded wedge shows where the country lands if its 2019–2024 pace continues.</p>
-      <div class="controls">
-        <div id="country-buttons" class="button-row" role="group" aria-label="Country"></div>
-        <div id="promise-buttons" class="button-row" role="group" aria-label="Promise"></div>
+    <!-- ===== 3. THE PROMISES (fits one screen) ===== -->
+    <section id="countries" class="screen fit-screen">
+      <div class="countries-head">
+        <h2>The promises: pick one of the 10 largest economies</h2>
+        <p class="t-muted">Ranked by GDP. We checked <span class="promise-total">56</span> promises that our data can measure. Each result stays hidden until you open it. <span id="opened-count"></span></p>
       </div>
-      <div id="promise-status" class="status-card" aria-live="polite"></div>
-      <div id="promise-chart" class="chart"></div>
-      <fieldset id="policy-filter" class="filter">
-        <legend>Policy ticks along the bottom (hover for details)</legend>
-      </fieldset>
+      <div id="flag-strip" class="flag-strip" role="group" aria-label="Countries ranked by GDP"></div>
+
+      <div class="country-panel">
+        <aside class="scorecard">
+          <div id="card-head" class="card-head"></div>
+          <p id="card-count" class="card-count"></p>
+          <ol id="promise-list" class="promise-list"></ol>
+          <button type="button" id="show-all" class="link"></button>
+          <details id="card-note" class="card-note"></details>
+        </aside>
+        <div class="story">
+          <div class="story-head">
+            <div class="story-text">
+              <div class="stepper">
+                <button type="button" id="step-prev" aria-label="Previous promise">←</button>
+                <span id="step-count" class="t-muted"></span>
+                <button type="button" id="step-next" aria-label="Next promise">→</button>
+              </div>
+              <h3 id="promise-title"></h3>
+              <p id="promise-result"></p>
+              <p id="promise-policies" class="small"></p>
+            </div>
+            <div id="country-map" class="mini-map"></div>
+          </div>
+          <div id="country-chart" class="chart fill"></div>
+          <p id="chart-missing" class="chart-missing hidden"></p>
+          <p class="chart-key">Solid line: what happened · ◆ target · dashed line and shading: where recent pace leads</p>
+        </div>
+      </div>
     </section>
 
-    <!-- ===== 3. WEALTH ===== -->
-    <section id="wealth-section" class="narrow">
-      <h2>Seven of the ten grew their economies while burning less fossil fuel</h2>
-      <p>Wealth doesn't decide who keeps up. Brazil and Italy produced the same economic output in 2024,
-        about $2.0 trillion, yet <strong>87%</strong> of Brazil's electricity was renewable against
-        <strong>50%</strong> of Italy's. Below, each country's economic growth since the 2015 Paris Agreement
-        is set against the change in how much fossil fuel it burns.</p>
-      <div id="wealth-chart" class="chart"></div>
-      <p class="source">GDP: World Bank (constant 2015 US$). Fossil fuel use: Our World in Data (primary energy, TWh). 2015–2024.</p>
+    <!-- ===== 4. VERDICT ===== -->
+    <section id="verdict" class="screen">
+      <div class="narrow">
+        <h2 id="verdict-title">The verdict</h2>
+        <p id="verdict-lede" class="lede"></p>
+        <p id="verdict-picks" class="picks-result"></p>
+        <div class="verdict-controls">
+          <div id="verdict-toggle" class="toggle" role="group" aria-label="Which promises">
+            <button type="button" data-only="all" class="active">All promises</button>
+            <button type="button" data-only="passed">Deadline passed only</button>
+          </div>
+          <div class="legend">
+            <span class="item"><span class="dot-key" style="background:#0aac23;border-color:#0aac23"></span>Kept</span>
+            <span class="item"><span class="dot-key" style="background:#dc3c3d;border-color:#dc3c3d"></span>Missed</span>
+            <span class="item"><span class="dot-key" style="background:#fff;border-color:#0aac23"></span>On pace</span>
+            <span class="item"><span class="dot-key" style="background:#fff;border-color:#f18a59"></span>Off pace</span>
+            <span class="item"><span class="dot-key" style="background:#666;border-color:#666"></span>Withdrawn</span>
+          </div>
+        </div>
+        <div id="verdict-chart" class="chart"></div>
+        <p class="source">Each dot is one promise, placed by how many percentage points it beat or missed its target. Filled = deadline passed;
+          hollow = deadline ahead, projected at recent pace. Values beyond ±30 sit at the edge with an arrow.</p>
+      </div>
     </section>
 
-    <!-- ===== 4. EXPLORE (planned) ===== -->
-    <section id="explore" class="narrow placeholder">
-      <h2>Your turn</h2>
-      <p><em>Planned:</em> the map again with a year slider and play button, every promise for all ten
-        countries, and a search box so readers can open any country's promise-vs-pace chart.</p>
+    <!-- ===== 5. GROWTH ===== -->
+    <section id="growth" class="screen">
+      <div class="narrow">
+        <h2 id="growth-title">Going clean didn't stop growth</h2>
+        <p>A common reason given for missed targets is cost: cleaner energy slows the economy. Since 2015, most of these countries
+          grew and cut fossil fuel at the same time. Each arrow runs from 2015 to 2024.</p>
+        <div id="growth-legend" class="legend"></div>
+        <div id="growth-chart" class="chart"></div>
+        <p class="source">GDP: World Bank (constant 2015 US$). Fossil fuel use: Our World in Data (primary energy). Both indexed to 2015.</p>
+      </div>
     </section>
 
-    <!-- ===== 5. TAKEAWAY (planned) ===== -->
-    <section id="takeaway" class="narrow placeholder">
-      <h2>Takeaway</h2>
-      <p><em>Working hypothesis, to be checked against all ten countries:</em> a promise only mattered where
-        the pace changed after it was signed.</p>
-    </section>
+    <!-- ===== 6. TAKEAWAY ===== -->
+    <section id="takeaway" class="screen">
+      <div class="narrow">
+        <h2>Takeaway: a promise is not a plan</h2>
+        <p>Most of the world's largest economies are behind on the clean-energy promises they wrote down. Being rich didn't decide who
+          kept up: the US, Japan, the UK and France all fail, while China and Brazil pass. And most countries showed that growing the
+          economy and cutting fossil fuel can happen together.</p>
+        <p>The twist is the United States. It walked away from both of its Paris pledges, yet its power plants are on pace for
+          the 32% emissions cut promised in 2014. What happens on the ground and what's written in a pledge don't always match,
+          which is why we checked the data instead of the promises.</p>
 
-    <section id="video" class="narrow placeholder">
-      <h2>Video</h2>
-      <p><em>The final YouTube video will be embedded here.</em></p>
-    </section>
+        <div class="placeholder"><h3>Video</h3><p><em>The final YouTube video will be embedded here.</em></p></div>
 
-    <section id="methods" class="narrow">
-      <h2>Data and methods</h2>
-      <ul>
-        <li><strong>Energy mix:</strong> Our World in Data energy dataset, share of electricity generation by source, 2000–2024.</li>
-        <li><strong>Policies and promises:</strong> Climate Policy Database. Promise targets are read from each policy's
-          description and checked against the linked official source.</li>
-        <li><strong>GDP:</strong> World Bank World Development Indicators, GDP (constant 2015 US$).</li>
-        <li><strong>Pace and projection:</strong> pace is the slope of a straight-line fit (points per year). The 2030 wedge runs
-          from the slowest to the fastest 5-year pace since 2010; the dashed line uses the 2019–2024 pace. A promise counts
-          as met or on pace within 1 point of its target.</li>
-        <li><strong>Limits:</strong> promises use different measures (electricity, all energy, emissions, capacity). We only
-          score promises our data can measure; the rest are labeled.</li>
-      </ul>
-      <details>
-        <summary>Prototype writeup (submitted 11/18)</summary>
-        <p>We began the cleaning of the energy and GDP datasets to standardize the country codes and years in order to compare
-          records across sources. Previously, we created static charts to explore how the energy mix has changed in the world's
-          ten largest economies. Our charts showed renewable energy supplied a larger share of electricity in ten countries in
-          2024 compared to 2015. To add detail and interactivity to comparisons like these we created a line graph that encodes
-          "renewables share of electricity", "coal share of electricity", "Low-carbon (renewables + nuclear) share", and
-          "Fossil fuel share of electricity". Any of the countries can be selected to be shown on this line graph by an
-          adding/ removing mechanic. Their colors are unique and distinct.</p>
-        <p>The hardest part will be designing a visual comparison(s) that encodes each of the elements included in our dataset
-          with the goal of allowing readers to judge whether each country is on pace to meet its 2030 target. Countries define
-          clean energy differently so, for example, comparing China's non-fossil electricity target, which includes nuclear power,
-          with Germany's renewable electricity target requires clear labels. We plan to label each target with what it measures
-          and use a solid line for historical data and a dashed line to show where the country would land if its recent pace
-          continued. Adding policy decisions to the same timeline poses another challenge because several policies can take
-          effect close together, and a change that follows a policy does not establish that the policy caused it. We plan to let
-          readers filter the policy markers by category and select a marker for details so they can explore the timing while
-          keeping the overall trend in view.</p>
-      </details>
+        <h3>Data and methods</h3>
+        <ul class="methods">
+          <li><strong>Promises:</strong> Climate Policy Database. Of 2,280 national policies for these 10 countries, 283 are targets. We read
+            every policy and kept each target with a number and a deadline that our data can measure: <span class="promise-total">56</span>
+            promises from 65 policies. A promise repeated in several policies is counted once.</li>
+          <li><strong>Results:</strong> Our World in Data energy dataset, 2000–2024. Met = within 1 point of the target at its deadline. For later
+            deadlines, the dashed line extends the 2019–2024 trend and the wedge spans the slowest to fastest 5-year pace since 2010.</li>
+          <li><strong>GDP:</strong> World Bank World Development Indicators, GDP (constant 2015 US$). <strong>Flags:</strong> flag-icons (MIT).</li>
+          <li><strong>US withdrawal:</strong> the US withdrawal from the Paris Agreement took effect on January 27, 2026 (Harvard Environmental &amp; Energy Law Program tracker).</li>
+        </ul>
+        <details class="methods-more">
+          <summary>Why the other 226 target policies aren't used</summary>
+          <ul>
+            <li>94 set emissions targets for the whole economy or one sector; our data only covers power plants.</li>
+            <li>42 have no number or no deadline.</li>
+            <li>38 are about other topics: forests, hydrogen, research funding, local programs.</li>
+            <li>27 set installed capacity in gigawatts; our data has generation, not capacity.</li>
+            <li>25 cover transport, biofuels, energy efficiency, buildings or appliances.</li>
+            <li>We also found 5 promises we could not score: 3 use the EU's "final energy" measure, 1 is probably a capacity target,
+              and 1 is Italy's conversion of an EU target.</li>
+          </ul>
+        </details>
+      </div>
     </section>
 
   </main>
