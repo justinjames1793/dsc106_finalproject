@@ -11,10 +11,12 @@ export function createVerdict({ scorecard, countryScores }) {
   const met = passed.filter((r) => r.result === "met").length;
   const nPass = countryScores.filter((c) => c.verdict === "pass").length;
 
-  d3.select("#verdict-title").text(`No. Only ${met} of ${passed.length} promises that reached their deadline were met.`);
+  const passing = countryScores.filter((c) => c.verdict === "pass").map((c) => NAMES[c.iso3]);
+  d3.select("#verdict-title").text(`Overall result: only ${nPass} of 10 countries pass`);
   d3.select("#verdict-lede").html(
-    `That's ${d3.format(".0%")(met / passed.length)}, short of our two-thirds bar. Counting promises still in progress, ` +
-    `<strong>${nPass} of 10</strong> countries pass: ${countryScores.filter((c) => c.verdict === "pass").map((c) => NAMES[c.iso3]).join(", ")}.`);
+    `A country passes if it keeps at least 2 of every 3 promises we can score. ` +
+    `Only <strong>${passing.slice(0, -1).join(", ")} and ${passing.at(-1)}</strong> do. ` +
+    `Of the ${passed.length} promises whose deadline has already passed, only ${met} were met.`);
 
   const H = M.top + ROW * countryScores.length + M.bottom;
   const x = d3.scaleLinear().domain([-CLAMP - 6, CLAMP]).range([M.left, W - M.right]);
@@ -38,6 +40,14 @@ export function createVerdict({ scorecard, countryScores }) {
   rows.append("text").attr("class", "row-label").attr("x", 40).attr("y", y.bandwidth() / 2).attr("dy", "0.35em").text((c) => NAMES[c.iso3]);
   rows.append("text").attr("class", "row-verdict").attr("x", M.left - 12).attr("y", y.bandwidth() / 2).attr("dy", "0.35em")
     .attr("text-anchor", "end").attr("fill", (c) => VERDICT[c.verdict].color).text((c) => `${VERDICT[c.verdict].label} ${c.kept}/${c.scored}`);
+  // report-card stamp: a tilted box around each PASS / FAIL
+  rows.each(function (c) {
+    const b = d3.select(this).select(".row-verdict").node().getBBox();
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    d3.select(this).insert("rect", ".row-verdict").attr("class", "verdict-stamp")
+      .attr("x", b.x - 5).attr("y", b.y - 3).attr("width", b.width + 10).attr("height", b.height + 6).attr("rx", 3)
+      .attr("stroke", VERDICT[c.verdict].color).attr("transform", `rotate(-3,${cx},${cy})`);
+  });
   rows.append("line").attr("class", "row-rule").attr("x1", M.left).attr("x2", W - M.right).attr("y1", y.bandwidth() / 2).attr("y2", y.bandwidth() / 2);
 
   const dotsG = svg.append("g");

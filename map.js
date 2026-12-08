@@ -45,7 +45,11 @@ export function createMap({ el, legendEl, world, energy, focus = [], onSelect, w
     .on("mouseleave", hideTip)
     .on("click", (event, d) => { if (onSelect && focus.includes(d.properties.iso3)) onSelect(d.properties.iso3); });
 
-  // focus outlines on top so neighbors never hide them
+  // focus outlines on top so neighbors never hide them: a white halo under a dark line,
+  // so the outline stands out on both light and dark fills
+  const focusFeatures = features.filter((f) => focus.includes(f.properties.iso3));
+  const halos = zoomG.append("g").selectAll("path").data(focusFeatures).join("path")
+    .attr("d", path).attr("class", "focus-halo").attr("pointer-events", "none");
   const outlines = zoomG.append("g").selectAll("path")
     .data(features.filter((f) => focus.includes(f.properties.iso3))).join("path")
     .attr("d", path).attr("class", "focus-outline").attr("pointer-events", "none");
@@ -68,6 +72,8 @@ export function createMap({ el, legendEl, world, energy, focus = [], onSelect, w
       .classed("off", (d) => isolate && !highlight.includes(d.properties.iso3));
     outlines.classed("hl", (d) => !isolate && highlight.includes(d.properties.iso3))
       .classed("off", (d) => isolate);
+    halos.classed("hl", (d) => !isolate && highlight.includes(d.properties.iso3))
+      .classed("off", (d) => isolate);
   }
 
   function renderLegend() {
@@ -83,6 +89,7 @@ export function createMap({ el, legendEl, world, energy, focus = [], onSelect, w
         .html((d) => `<span class="swatch" style="background:${SOURCE_COLORS[d]}"></span>${SOURCE_LABELS[d]}`);
     }
     lg.append("span").attr("class", "item").html(`<span class="swatch" style="background:${NO_DATA}"></span>No data`);
+    if (focus.length && !isolate) lg.append("span").attr("class", "item").html(`<span class="swatch outline-key"></span>10 largest economies`);
   }
 
   // Step the year one at a time so colors "flow" through every in-between year

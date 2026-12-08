@@ -61,17 +61,12 @@
         <div class="step" data-year="2024">
           <p class="step-year">2024</p>
           <p>Solar and wind reach <strong>15%</strong>, up from 0.2% in 2000, and fossil fuels fall to <strong>59%</strong>.
-            But the world now uses twice as much electricity, so fossil power nearly doubled too.
-            Try <em>Main clean source</em> above the map to see what each country uses instead.</p>
+            But the world now uses twice as much electricity, so fossil power nearly doubled too.</p>
         </div>
       </div>
       <div class="graphic">
         <div class="map-controls">
-          <div class="toggle" role="group" aria-label="Color the map by">
-            <span class="toggle-label">Color by</span>
-            <button type="button" data-mode="fossil" class="active">Fossil share</button>
-            <button type="button" data-mode="source">Main clean source</button>
-          </div>
+          <span class="toggle-label">Fossil fuel share of electricity</span>
           <div id="map-legend" class="legend"></div>
         </div>
         <div id="map"></div>
@@ -99,8 +94,8 @@
     <!-- ===== 3. THE PROMISES (fits one screen) ===== -->
     <section id="countries" class="screen fit-screen">
       <div class="countries-head">
-        <h2>The promises: pick one of the 10 largest economies</h2>
-        <p class="t-muted">Ranked by GDP. We checked <span class="promise-total">56</span> promises that our data can measure. Each result stays hidden until you open it. <span id="opened-count"></span></p>
+        <h2>Results by country</h2>
+        <p class="t-muted">Pick a country (ranked by GDP) to see each promise next to what actually happened.</p>
       </div>
       <div id="flag-strip" class="flag-strip" role="group" aria-label="Countries ranked by GDP"></div>
 
@@ -109,7 +104,6 @@
           <div id="card-head" class="card-head"></div>
           <p id="card-count" class="card-count"></p>
           <ol id="promise-list" class="promise-list"></ol>
-          <button type="button" id="show-all" class="link"></button>
           <details id="card-note" class="card-note"></details>
         </aside>
         <div class="story">
@@ -124,7 +118,6 @@
               <p id="promise-result"></p>
               <p id="promise-policies" class="small"></p>
             </div>
-            <div id="country-map" class="mini-map"></div>
           </div>
           <div id="country-chart" class="chart fill"></div>
           <p id="chart-missing" class="chart-missing hidden"></p>
@@ -136,7 +129,7 @@
     <!-- ===== 4. VERDICT ===== -->
     <section id="verdict" class="screen">
       <div class="narrow">
-        <h2 id="verdict-title">The verdict</h2>
+        <h2 id="verdict-title">Overall result</h2>
         <p id="verdict-lede" class="lede"></p>
         <p id="verdict-picks" class="picks-result"></p>
         <div class="verdict-controls">
@@ -158,30 +151,21 @@
       </div>
     </section>
 
-    <!-- ===== 5. GROWTH ===== -->
-    <section id="growth" class="screen">
-      <div class="narrow">
-        <h2 id="growth-title">Going clean didn't stop growth</h2>
-        <p>A common reason given for missed targets is cost: cleaner energy slows the economy. Since 2015, most of these countries
-          grew and cut fossil fuel at the same time. Each arrow runs from 2015 to 2024.</p>
-        <div id="growth-legend" class="legend"></div>
-        <div id="growth-chart" class="chart"></div>
-        <p class="source">GDP: World Bank (constant 2015 US$). Fossil fuel use: Our World in Data (primary energy). Both indexed to 2015.</p>
-      </div>
-    </section>
 
-    <!-- ===== 6. TAKEAWAY ===== -->
+    <!-- ===== 5. TAKEAWAY ===== -->
     <section id="takeaway" class="screen">
       <div class="narrow">
         <h2>Takeaway: a promise is not a plan</h2>
         <p>Most of the world's largest economies are behind on the clean-energy promises they wrote down. Being rich didn't decide who
-          kept up: the US, Japan, the UK and France all fail, while China and Brazil pass. And most countries showed that growing the
-          economy and cutting fossil fuel can happen together.</p>
+          kept up: the US, Japan, the UK and France all fail, while China and Brazil pass.</p>
         <p>The twist is the United States. It walked away from both of its Paris pledges, yet its power plants are on pace for
           the 32% emissions cut promised in 2014. What happens on the ground and what's written in a pledge don't always match,
           which is why we checked the data instead of the promises.</p>
 
-        <div class="placeholder"><h3>Video</h3><p><em>The final YouTube video will be embedded here.</em></p></div>
+        <h3>Video</h3>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/tzjJhOa9USg" title="Promises vs. Pace demo video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
 
         <h3>Data and methods</h3>
         <ul class="methods">

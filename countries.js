@@ -1,6 +1,5 @@
 // The promises section: flags ranked by GDP -> one country's scorecard -> its promises one at a time.
 import { NAMES, SHORT, ABBR, flagSrc, RESULT, VERDICT, resultSentence, promiseSentence, showTip, hideTip } from "./util.js";
-import { createMap } from "./map.js";
 import { createPromiseChart, resultBadge } from "./promise.js";
 const d3 = window.d3;
 
@@ -23,15 +22,14 @@ const EXCEPTIONS = {
 export function createCountries({ world, energy, scorecard, countryScores, seriesById, policies }) {
   const ranked = countryScores; // sorted by GDP
   const policyById = new Map(policies.map((p) => [String(p.policy_id), p]));
-  const opened = new Set();
-  let iso = null, steps = [], stepIdx = 0, showAll = false;
+  const opened = new Set(); // flags show "?" until a country is opened
+  let iso = null, steps = [], stepIdx = 0;
 
   const strip = d3.select("#flag-strip").selectAll("button").data(ranked).join("button")
     .attr("type", "button").attr("class", "flag-btn").attr("title", (c) => `${NAMES[c.iso3]} · #${c.gdp_rank} economy by GDP`)
     .html((c) => `<span class="rank">#${c.gdp_rank}</span><img src="${flagSrc(c.iso3)}" alt=""><span class="fname full">${SHORT[c.iso3]}</span><span class="fname abbr">${ABBR[c.iso3]}</span><span class="fbadge">?</span>`)
     .on("click", (e, c) => open(c.iso3));
 
-  const miniMap = createMap({ el: "#country-map", world, energy, focus: Object.keys(NAMES), width: 360, height: 220, isolate: true });
   const chart = createPromiseChart("#country-chart");
 
   const promisesOf = (code) => scorecard.filter((r) => r.iso3 === code && r.result !== "not scored")
@@ -43,14 +41,12 @@ export function createCountries({ world, energy, scorecard, countryScores, serie
   function open(code) {
     iso = code;
     opened.add(code);
-    d3.select("#opened-count").text(`Opened ${opened.size} of 10`);
-    const all = promisesOf(code);
-    steps = showAll ? all : all.filter((r) => r.main === "yes");
+    steps = promisesOf(code); // every scored promise, oldest first
     stepIdx = 0;
 
     strip.classed("active", (c) => c.iso3 === iso).select(".fbadge")
       .text((c) => (opened.has(c.iso3) ? VERDICT[c.verdict].label : "?"))
-      .style("background", (c) => (opened.has(c.iso3) ? VERDICT[c.verdict].color : null))
+      .style("color", (c) => (opened.has(c.iso3) ? VERDICT[c.verdict].color : null))
       .classed("revealed", (c) => opened.has(c.iso3));
 
     const c = ranked.find((d) => d.iso3 === code);
@@ -58,12 +54,10 @@ export function createCountries({ world, energy, scorecard, countryScores, serie
     d3.select("#card-head").html(
       `<img src="${flagSrc(code)}" alt="" class="card-flag">` +
       `<div><h3>${NAMES[code]}</h3><p class="t-muted">#${c.gdp_rank} economy by GDP</p></div>` +
-      `<div class="verdict-badge" style="background:${v.color}">${v.label}</div>`);
+      `<div class="verdict-badge" style="color:${v.color}">${v.label}</div>`);
     d3.select("#card-count").html(`Kept <strong>${c.kept} of ${c.scored}</strong> promises we can score`);
     d3.select("#card-note").html(`<summary>How we score ⓘ</summary><p>${RULES}</p><p><strong>${NAMES[code]}:</strong> ${EXCEPTIONS[code]}</p>`);
-    d3.select("#show-all").text(showAll ? "Show main promises only" : `Show all ${all.length} promises`);
 
-    miniMap.zoomTo([code], { maxScale: 30, pad: 0.9, duration: 700 });
     renderList();
     renderStep();
   }
@@ -110,10 +104,6 @@ export function createCountries({ world, energy, scorecard, countryScores, serie
       })
       .on("mouseleave", hideTip);
 
-    // zoom story: the country's map runs from the promise year to its deadline (or 2024)
-    miniMap.goTo(Math.min(r.year_made, 2024), { instant: true, highlight: [r.iso3] });
-    miniMap.goTo(Math.min(r.target_year, 2024), { highlight: [r.iso3], stepMs: 140 });
-
     const data = seriesById.get(r.promise_id);
     d3.select("#country-chart").classed("hidden", !data);
     d3.select("#chart-missing").classed("hidden", !!data)
@@ -123,9 +113,8 @@ export function createCountries({ world, energy, scorecard, countryScores, serie
 
   d3.select("#step-prev").on("click", () => { if (stepIdx > 0) { stepIdx--; renderStep(); } });
   d3.select("#step-next").on("click", () => { if (stepIdx < steps.length - 1) { stepIdx++; renderStep(); } });
-  d3.select("#show-all").on("click", () => { showAll = !showAll; open(iso); });
 
-  open(ranked[0].iso3);
+  open("USA"); // start on the largest economy
   return {
     open(code, { scroll = false } = {}) {
       open(code);

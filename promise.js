@@ -4,9 +4,9 @@ import { RESULT, measureLabel, isChange, fmtVal, shareTop, showTip, hideTip } fr
 
 const d3 = window.d3;
 
-export function createPromiseChart(el, { width = 900, height = 380 } = {}) {
+export function createPromiseChart(el, { width = 900, height = 430 } = {}) {
   const W = width, H = height, M = { top: 26, right: 150, bottom: 30, left: 50 };
-  const svg = d3.select(el).append("svg").attr("viewBox", [0, 0, W, H]);
+  const svg = d3.select(el).append("svg").attr("viewBox", [0, 0, W, H]).attr("preserveAspectRatio", "xMidYMin meet");
   const gridG = svg.append("g").attr("class", "grid").attr("transform", `translate(${M.left},0)`);
   const xAxisG = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`);
   const yAxisG = svg.append("g").attr("class", "axis").attr("transform", `translate(${M.left},0)`);

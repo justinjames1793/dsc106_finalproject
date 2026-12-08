@@ -153,7 +153,7 @@ export function createGuess({ scorecard, seriesById, order }) {
       (state.guess.has(yr) && yr > state.start ? `<div class="t-muted">Your guess: ${fmtVal(state.guess.get(yr), state.r)}</div>` : ""));
   }).on("mouseleave.tip", hideTip);
 
-  load(countries.includes("DEU") ? "DEU" : countries[0]);
+  load(countries.includes("USA") ? "USA" : countries[0]); // start on the largest economy
 }
 
 

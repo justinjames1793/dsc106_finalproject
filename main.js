@@ -5,7 +5,6 @@ import { createPicks } from "./picks.js";
 import { createCountries } from "./countries.js";
 import { createGuess } from "./guess.js";
 import { createVerdict } from "./verdict.js";
-import { createGrowth } from "./wealth.js";
 
 const d3 = window.d3;
 const num = (v) => (v === "" || v == null ? null : +v);
@@ -59,11 +58,6 @@ const observer = new IntersectionObserver(
 );
 steps.each(function () { observer.observe(this); });
 activate(steps.node());
-d3.selectAll(".toggle button").on("click", function () {
-  d3.selectAll(".toggle button").classed("active", false);
-  d3.select(this).classed("active", true);
-  worldMap.setMode(this.dataset.mode);
-});
 
 const scored = scoreRows.filter((r) => r.result !== "not scored");
 d3.selectAll(".promise-total").text(scored.length);
@@ -73,10 +67,9 @@ createGuess({ scorecard: scoreRows, seriesById, order });
 // 3. promises: flag picker + scorecards
 const countries = createCountries({ world, energy, scorecard: scoreRows, countryScores, seriesById, policies: policyRows });
 
-// 4. verdict, 5. growth
+// 4. verdict
 verdict = createVerdict({ scorecard: scoreRows, countryScores });
 verdict.showPicks(null);
-createGrowth({ energy, gdp, order });
 
 // ---------- each screen fades in as it arrives ----------
 const reveal = new IntersectionObserver((entries) => entries.forEach((e) => {
