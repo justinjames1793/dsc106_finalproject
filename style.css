@@ -437,3 +437,8 @@ a { color: var(--ui); }
 .flag-btn .fbadge { font-family: var(--mono); border-radius: 3px; }
 .row-verdict { font-family: var(--mono); font-weight: 600; }
 .verdict-stamp { fill: none; stroke-width: 2; }
+
+/* guess chart: promise level and how far off the guess was */
+.target-line { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: 0.75; }
+.target-label { font-weight: 600; }
+.guess-gap line { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 3; }

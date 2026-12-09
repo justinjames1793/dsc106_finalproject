@@ -54,17 +54,18 @@ export function createGuess({ scorecard, seriesById, order }) {
       .attr("text-anchor", "middle").text("Draw here");
     root.append("line").attr("class", "made-line").attr("x1", x(start)).attr("x2", x(start)).attr("y1", M.top).attr("y2", H - M.bottom);
 
-    // the promise, so the reader knows what was at stake
+    // the promise, so the reader knows what was at stake: a dotted line at the target level,
+    // plus a diamond when the deadline falls inside the chart
     const ty = Math.min(r.target_year, last);
+    root.append("line").attr("class", "target-line")
+      .attr("x1", M.left).attr("x2", W - M.right).attr("y1", y(r.target)).attr("y2", y(r.target));
     if (r.target_year <= last) {
       root.append("path").attr("class", "target").attr("d", d3.symbol(d3.symbolDiamond, 120)())
         .attr("transform", `translate(${x(r.target_year)},${y(r.target)})`);
-      root.append("text").attr("class", "annot").attr("x", x(r.target_year) - 10).attr("y", y(r.target) - 10).attr("text-anchor", "end")
-        .text(`Promise: ${fmtVal(r.target, r)} by ${r.target_year}`);
-    } else {
-      root.append("text").attr("class", "annot").attr("x", x(last) - 4).attr("y", M.top + 36).attr("text-anchor", "end")
-        .text(`Promise: ${fmtVal(r.target, r)} by ${r.target_year}`);
     }
+    // label sits on the line at the left edge, away from the end-of-line labels on the right
+    root.append("text").attr("class", "annot target-label").attr("x", M.left + 6).attr("y", y(r.target) - 7)
+      .text(`Promise: ${fmtVal(r.target, r)} by ${r.target_year}`);
     root.append("path").datum(known).attr("class", "line-actual").attr("d", line);
     const k = known.at(-1);
     root.append("text").attr("class", "annot").attr("x", x(k.year) - 6).attr("y", y(k.value) - 10).attr("text-anchor", "end")
@@ -136,9 +137,23 @@ export function createGuess({ scorecard, seriesById, order }) {
     const actual = all.find((d) => d.year === ty)?.value;
     const g = guess.get(ty);
     const s = RESULT[r.result];
+    const pts = (v) => `${d3.format(".0f")(Math.abs(v))} point${Math.round(Math.abs(v)) === 1 ? "" : "s"}`;
+    // how far off the guess was: a dashed bracket at the comparison year, drawn once the real line arrives
+    if (g != null && actual != null && Math.abs(g - actual) >= 0.5) {
+      const gx = x(ty) + 10;
+      const gap = root.append("g").attr("class", "guess-gap").attr("opacity", 0);
+      gap.append("line").attr("x1", gx).attr("x2", gx).attr("y1", y(g)).attr("y2", y(actual));
+      gap.append("text").attr("class", "annot").attr("x", gx + 6).attr("y", (y(g) + y(actual)) / 2 + 4).text(`off by ${pts(g - actual)}`);
+      gap.transition().delay(1300).attr("opacity", 1);
+    }
+    // where the real number sits against the promise (positive = better than promised)
+    const better = (actual - r.target) * (r.direction === "at_most" ? -1 : 1);
+    const vsPromise = r.target_year <= ty
+      ? (Math.abs(better) < 0.5 ? "right on the promise" : better > 0 ? `${pts(better)} better than the promise` : `${pts(better)} short of the promise`)
+      : (better >= 0 ? "already past the promise" : `${pts(better)} to go to the promise of ${fmtVal(r.target, r)} by ${r.target_year}`);
     d3.select("#guess-result").html(
-      (g != null ? `You guessed ${fmtVal(g, r)} for ${ty}. ` : "") +
-      `The real number was <strong>${fmtVal(actual, r)}</strong>. ` +
+      (g != null ? `You guessed ${fmtVal(g, r)} for ${ty}${Math.abs(g - actual) >= 0.5 ? `, ${pts(g - actual)} off` : ", spot on"}. ` : "") +
+      `The real number was <strong>${fmtVal(actual, r)}</strong>, ${vsPromise}. ` +
       `<span class="badge" style="background:${s.color}">${s.icon} ${s.label}</span>`);
   }
 
